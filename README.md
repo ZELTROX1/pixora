@@ -100,3 +100,25 @@ Example response:
 - `CLIP_PRETRAINED` (default: `openai`)
 - `PIXORA_DEVICE` (default: `cuda` if available, else `cpu`)
 - `PIXORA_BATCH_SIZE` (default: `16`)
+- `PIXORA_ADAPTER_PATH` (default: `text_adapter.pth`; optional text/vision adapter checkpoint)
+- `PIXORA_ENABLE_VISION_ADAPTER` (default: `false`; set `true` only if your checkpoint includes a vision adapter and you plan to re-index image vectors)
+- `HF_TOKEN` or `HUGGINGFACE_HUB_TOKEN` (optional; used for Hugging Face login at startup)
+
+## Adapter Integration
+
+Pixora now loads an adapter checkpoint automatically if `text_adapter.pth` exists in the project root, or from the path set in `PIXORA_ADAPTER_PATH`.
+
+- Text adapter is applied during text search embedding.
+- Vision adapter is only applied when `PIXORA_ENABLE_VISION_ADAPTER=true`.
+- If you enable a vision adapter, re-index your collection so stored image vectors match the adapted image encoder output.
+
+## Hugging Face Login
+
+Pixora can log into Hugging Face automatically at startup when `HF_TOKEN` or `HUGGINGFACE_HUB_TOKEN` is set in the environment.
+
+PowerShell example:
+
+```powershell
+$env:HF_TOKEN="your_token_here"
+python main.py search-text --query "a red sports car" --top-k 5
+```

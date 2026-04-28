@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from pixora.auth import login_to_huggingface
 from pixora.config import AppConfig
 from pixora.embeddings import ClipEmbedder
 from pixora.utils import batched, discover_images, parse_image_metadata, stable_int64_id
@@ -9,7 +10,14 @@ from pixora.vector_store import MilvusVectorStore
 class PixoraService:
     def __init__(self, config: AppConfig):
         self.config = config
-        self.embedder = ClipEmbedder(config.model_name, config.pretrained, config.device)
+        login_to_huggingface(config.hf_token)
+        self.embedder = ClipEmbedder(
+            config.model_name,
+            config.pretrained,
+            config.device,
+            adapter_checkpoint=config.adapter_checkpoint,
+            enable_vision_adapter=config.enable_vision_adapter,
+        )
         self.store = MilvusVectorStore(config)
 
     def initialize_collection(self, drop_existing: bool = False) -> None:

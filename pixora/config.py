@@ -1,5 +1,6 @@
 import os
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 
@@ -15,4 +16,11 @@ class AppConfig:
         "PIXORA_DEVICE", "cuda" if torch.cuda.is_available() else "cpu"
     )
     default_batch_size: int = int(os.getenv("PIXORA_BATCH_SIZE", "16"))
+    adapter_checkpoint: Path | None = (
+        Path(os.getenv("PIXORA_ADAPTER_PATH", "text_adapter.pth")).expanduser()
+    )
+    enable_vision_adapter: bool = (
+        os.getenv("PIXORA_ENABLE_VISION_ADAPTER", "false").lower() == "true"
+    )
+    hf_token: str | None = os.getenv("HF_TOKEN") or os.getenv("HUGGINGFACE_HUB_TOKEN")
 
